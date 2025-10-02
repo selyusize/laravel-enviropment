@@ -1,0 +1,28 @@
+# Optional: scheduler and worker services
+scheduler:
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile
+  container_name: laravel-scheduler
+  command: sh /opt/docker/cron/scheduler.sh
+  volumes:
+    - ./src:/var/www
+    - ./docker/cron/scheduler.sh:/opt/docker/cron/scheduler.sh:ro
+  networks:
+    - laravel
+  depends_on:
+    - app
+
+worker:
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile
+  container_name: laravel-worker
+  command: ["supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+  volumes:
+    - ./src:/var/www
+    - ./docker/php/supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
+  networks:
+    - laravel
+  depends_on:
+    - app
